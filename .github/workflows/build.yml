@@ -66,6 +66,7 @@ jobs:
 
           dnf makecache
           dnf -y update ca-certificates
+          dnf -y install glibc-langpack-en
           retry 10 15 dnf install -y epel-release
           retry 10 15 dnf install -y git git-lfs gcc-toolset-${{ github.event.inputs.gcc_version }} ccache
 
@@ -222,6 +223,7 @@ jobs:
           
           # Fix FLAC extract error
           export LANG=en_US.UTF-8
+          export LC_ALL=en_US.UTF-8
           
           export CC=/opt/rh/gcc-toolset-${{ github.event.inputs.gcc_version }}/root/usr/bin/gcc
           export CXX=/opt/rh/gcc-toolset-${{ github.event.inputs.gcc_version }}/root/usr/bin/g++

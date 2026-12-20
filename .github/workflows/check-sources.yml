@@ -13,6 +13,8 @@ jobs:
         shell: bash
         run: |
           dnf -y -q update ca-certificates
+          dnf -y -q install glibc-langpack-en xz bzip2
+          export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
           dnf -y -q install git cmake
           git clone -q -b v5.2.6 --depth 1 https://projects.blender.org/blender/blender.git
           cat > check.cmake <<'CMAKE'
@@ -30,6 +32,14 @@ jobs:
                 file(${t} dl.tmp got)
                 if(got STREQUAL want)
                   message("OK ${n}")
+                  if("${${v}}" MATCHES "[.](tar[.][a-z0-9]+|tgz|zip)$")
+                    file(MAKE_DIRECTORY x)
+                    execute_process(COMMAND ${CMAKE_COMMAND} -E tar xf ../dl.tmp WORKING_DIRECTORY x RESULT_VARIABLE e)
+                    if(NOT e EQUAL 0)
+                      message("FAIL extract ${n}")
+                    endif()
+                    file(REMOVE_RECURSE x)
+                  endif()
                 else()
                   message("FAIL hash ${n} ${${v}}")
                 endif()
