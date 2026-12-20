@@ -1,0 +1,41 @@
+name: Check dependency sources
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: rockylinux:8
+    steps:
+      - name: Download and verify every source
+        shell: bash
+        run: |
+          dnf -y -q update ca-certificates
+          dnf -y -q install git cmake
+          git clone -q -b v5.2.6 --depth 1 https://projects.blender.org/blender/blender.git
+          cat > check.cmake <<'CMAKE'
+          include(blender/build_files/build_environment/cmake/versions.cmake)
+          get_cmake_property(vars VARIABLES)
+          foreach(v ${vars})
+            if(v MATCHES "^(.+)_URI$")
+              set(n ${CMAKE_MATCH_1})
+              execute_process(COMMAND curl -fsSL --connect-timeout 30 --max-time 900 --retry 2 -o dl.tmp "${${v}}" RESULT_VARIABLE r)
+              if(NOT r EQUAL 0)
+                message("FAIL download ${n} curl=${r} ${${v}}")
+              else()
+                string(STRIP "${${n}_HASH_TYPE}" t)
+                string(STRIP "${${n}_HASH}" want)
+                file(${t} dl.tmp got)
+                if(got STREQUAL want)
+                  message("OK ${n}")
+                else()
+                  message("FAIL hash ${n} ${${v}}")
+                endif()
+              endif()
+              file(REMOVE dl.tmp)
+            endif()
+          endforeach()
+          CMAKE
+          cmake -P check.cmake
