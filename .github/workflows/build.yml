@@ -65,6 +65,7 @@ jobs:
           }
 
           dnf makecache
+          dnf -y update ca-certificates
           retry 10 15 dnf install -y epel-release
           retry 10 15 dnf install -y git git-lfs gcc-toolset-${{ github.event.inputs.gcc_version }} ccache
 
@@ -177,7 +178,7 @@ jobs:
             $G/ogg/releases/download/v1.3.5/libogg-1.3.5.tar.gz \
             $G/vorbis/releases/download/v1.3.7/libvorbis-1.3.7.tar.gz \
             $G/flac/releases/download/1.4.2/flac-1.4.2.tar.xz \
-            https://ftp.osuosl.org/pub/xiph/releases/theora/libtheora-1.1.1.tar.bz2; do
+            https://distfiles.macports.org/libtheora/libtheora-1.1.1.tar.bz2; do
             curl -fsSL --retry 5 -O "$url"
           done
           sha256sum -c <<'SUMS'
